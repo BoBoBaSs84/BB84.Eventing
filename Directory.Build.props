@@ -19,8 +19,7 @@
 		<DebugType>full</DebugType>
 		<Deterministic>True</Deterministic>
 		<EnableNETAnalyzers>True</EnableNETAnalyzers>
-		<!-- SourceLink rejects SHA-256 commit ids (repo object format is sha256); re-enable if the repo moves to SHA-1 -->
-		<EnableSourceLink>False</EnableSourceLink>
+		<EnableSourceLink>True</EnableSourceLink>
 		<EnablePackageValidation>True</EnablePackageValidation>
 		<EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
 		<GenerateAssemblyInfo>True</GenerateAssemblyInfo>
