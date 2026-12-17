@@ -1,0 +1,63 @@
+name: Bug report
+description: Create a report to help us improve
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to fill out this bug report.
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what the bug is.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: To reproduce
+      description: Steps to reproduce the behavior. A minimal code sample (event type, subscription, publish call) is ideal.
+      placeholder: |
+        1. Subscribe a handler to '...'
+        2. Publish '...' via Publish / PublishAsync
+        3. See exception / handler not invoked
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: A clear and concise description of what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: exception
+    attributes:
+      label: Exception / stack trace
+      description: Paste the exception message and stack trace if applicable.
+      render: text
+    validations:
+      required: false
+  - type: input
+    id: package-version
+    attributes:
+      label: BB84.Eventing version
+      placeholder: e.g. 1.0.26351.720
+    validations:
+      required: true
+  - type: input
+    id: sdk-version
+    attributes:
+      label: .NET SDK version
+      description: Output of `dotnet --version`.
+      placeholder: e.g. 10.0.100
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add any other context about the problem here.
+    validations:
+      required: false

@@ -1,0 +1,113 @@
+# BB84.Eventing
+
+A small, thread-safe, in-process publish/subscribe library for .NET.
+
+- Strongly typed events with an auto-generated `Id` and a UTC `OccurredAt` timestamp.
+- Synchronous and asynchronous handlers.
+- Subscriptions are `IDisposable`: dispose to unsubscribe.
+- Lock-free publishing over copy-on-write handler snapshots.
+
+## Requirements
+
+- .NET 10 SDK. `global.json` pins `10.0.404` and rolls forward to the latest feature band.
+- The project targets `net10.0`; the solution uses the `.slnx` format.
+
+## Installation
+
+Install the NuGet package:
+
+```sh
+dotnet add package BB84.Eventing
+```
+
+Or reference the project directly:
+
+```sh
+dotnet add <your-project> reference src/BB84.Eventing/BB84.Eventing.csproj
+```
+
+## Getting started
+
+### Define an event
+
+Derive from `Event`, or implement `IEvent` yourself:
+
+```csharp
+public sealed class OrderPlaced(int orderId) : Event
+{
+    public int OrderId { get; } = orderId;
+}
+```
+
+### Subscribe and publish
+
+```csharp
+IEventService events = new EventService();
+
+using IDisposable subscription = events.Subscribe<OrderPlaced>(e =>
+    Console.WriteLine($"Order {e.OrderId} placed at {e.OccurredAt:O}"));
+
+events.Publish(new OrderPlaced(42));
+```
+
+### Async handlers
+
+```csharp
+using IDisposable subscription = events.SubscribeAsync<OrderPlaced>(async (e, ct) =>
+    await SendConfirmationAsync(e.OrderId, ct));
+
+await events.PublishAsync(new OrderPlaced(42), cancellationToken);
+```
+
+### Dependency injection
+
+`EventService` has no dependencies. Register one shared instance:
+
+```csharp
+services.AddSingleton<IEventService, EventService>();
+```
+
+## Behavior
+
+| Topic | Behavior |
+|-------|----------|
+| Handler matching | Handlers are selected by the **runtime type** of the message, not the generic argument. An `OrderPlaced` published as `IEvent` still reaches `OrderPlaced` handlers. |
+| Inheritance | No fan-out to base types or interfaces. Only the exact runtime type matches. |
+| Abstract types | Subscribing to an interface or abstract type throws `ArgumentException`. |
+| `Publish` | Runs synchronous handlers only, in subscription order. If one throws, the remaining handlers are not invoked. |
+| `PublishAsync` | Runs synchronous handlers first, then all asynchronous handlers concurrently. A failing async handler does not stop the others; the returned task faults after all have finished. Awaiting it rethrows the first exception; inspect `Task.Exception` for all of them. |
+| Cancellation | `PublishAsync` throws if the token is already cancelled, and passes the token to every async handler. |
+| Unsubscribe | Dispose the returned subscription. Disposing more than once is safe. A publish already in progress may still invoke the handler once after disposal. |
+| Thread safety | Subscribing, unsubscribing and publishing are safe from multiple threads. |
+| Null arguments | A `null` handler or message throws `ArgumentNullException`. |
+
+## Building and testing
+
+```sh
+dotnet build BB84.Eventing.slnx
+dotnet test BB84.Eventing.slnx
+```
+
+Tests use `MSTest.Sdk` and run in parallel at method level, on Microsoft.Testing.Platform. Both are pinned in `global.json`.
+
+Pack the library:
+
+```sh
+dotnet pack src/BB84.Eventing/BB84.Eventing.csproj -c Release
+```
+
+## Repository layout
+
+```
+src/BB84.Eventing/          Library: IEvent, Event, IEventService, EventService
+tests/BB84.Eventing.Tests/  MSTest unit tests
+global.json                 SDK, MSTest.Sdk and test runner pins
+```
+
+## Contributing
+
+Issues and pull requests are welcome. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+[MIT](LICENSE)

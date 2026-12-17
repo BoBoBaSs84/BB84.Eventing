@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/BB84.Eventing/BB84.Eventing.csproj" Id="96f08983-719b-461d-b51d-80f9869b9808" />
+  <Project Path="tests/BB84.Eventing.Tests/BB84.Eventing.Tests.csproj" Id="d7c5a2d7-2906-497a-b0f7-27e76a5f84c4" />
+</Solution>
